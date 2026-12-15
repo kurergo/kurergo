@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ if .IsHome }}{{ .Title }}{{ else }}{{ .Title }} | {{ .Site.Title }}{{ end }}</title>
     <meta name="description" content="{{ with .Description }}{{ . }}{{ else }}{{ .Site.Params.description }}{{ end }}">
+    {{ if .Params.noindex }}<meta name="robots" content="noindex, follow">{{ end }}
     {{ with .Params.keywords }}<meta name="keywords" content="{{ delimit . ", " }}">{{ end }}
     <link rel="canonical" href="{{ .Permalink }}">
     <meta property="og:type" content="{{ if .IsPage }}article{{ else }}website{{ end }}">
@@ -83,7 +84,7 @@
       </script>
     {{ end }}
     {{ $pageFAQ := .Params.faq }}
-    {{ if and .IsPage (eq .Section "landing") .Params.audience_key }}
+    {{ if and .IsPage (eq .Type "landing") .Params.audience_key }}
       {{ $audienceConfig := index hugo.Data.audiences .Params.audience_key | default dict }}
       {{ $pageFAQ = $pageFAQ | default $audienceConfig.faq }}
     {{ end }}

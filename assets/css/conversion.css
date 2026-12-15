@@ -737,3 +737,22 @@ a,button,summary,input,select {
   background-position: right 14px center;
 }
 button:disabled { cursor: default; opacity: .6; }
+
+/* Advertising auto-delivery page: keep the first action above the mobile fold. */
+.kg-direct-hero h1 {
+  font-size: clamp(2rem, 4.8vw, 4rem);
+}
+.kg-direct-hero .kg-hero-copy {
+  gap: 16px;
+}
+@media (max-width: 760px) {
+  .kg-direct-hero {
+    padding-top: 22px;
+  }
+  .kg-direct-hero h1 {
+    font-size: clamp(2rem, 8.7vw, 3.2rem);
+  }
+  .kg-direct-hero .kg-hero-copy {
+    gap: 14px;
+  }
+}

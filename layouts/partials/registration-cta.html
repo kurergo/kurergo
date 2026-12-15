@@ -1,2 +1,10 @@
 {{ $page := .page }}
-<a class="{{ .class | default "kg-btn kg-btn-primary" }}" href="{{ $page.Site.Params.referral_url }}" rel="nofollow sponsored" data-cta="{{ .placement | default "registration" }}" data-registration-cta>{{ .text | default "Проверить условия и зарегистрироваться" }}</a>
+{{ $target := $page.Site.Params.referral_url }}
+{{ $text := .text | default "Проверить условия и зарегистрироваться" }}
+{{ with $page.Params.registration_campaign }}
+  {{ $campaign := index hugo.Data.partner_campaigns . }}
+  {{ if not $campaign.url }}{{ errorf "Missing verified partner URL for campaign %q" . }}{{ end }}
+  {{ $target = $campaign.url }}
+  {{ $text = $page.Params.cta_text | default $text }}
+{{ end }}
+<a class="{{ .class | default "kg-btn kg-btn-primary" }}" href="{{ $target }}" rel="nofollow sponsored" data-cta="{{ .placement | default "registration" }}" data-registration-cta>{{ $text }}</a>

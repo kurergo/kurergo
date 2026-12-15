@@ -20,5 +20,11 @@
     </form>
   </details>
   {{ with hugo.Data.eligibility.verified_at }}<p class="kg-note">Дата проверки источника: {{ . }}. Это не подтверждение допуска кандидата.</p>{{ end }}
-  <p class="kg-note">Подтверждённого справочника по городам пока нет. <a href="{{ hugo.Data.eligibility.source_url }}" rel="noopener nofollow">Официальная анкета и актуальные условия</a>.</p>
+  <p class="kg-note">Подтверждённого справочника по городам пока нет.
+    {{ if .Params.registration_campaign }}
+      {{ partial "registration-cta.html" (dict "page" . "placement" "requirements" "class" "kg-text-link") }}
+    {{ else }}
+      <a href="{{ hugo.Data.eligibility.source_url }}" rel="noopener nofollow">Официальная анкета и актуальные условия</a>.
+    {{ end }}
+  </p>
 </section>

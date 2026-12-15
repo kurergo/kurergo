@@ -12,14 +12,14 @@
   {{ $faq := .Params.faq | default $audienceConfig.faq }}
   {{ $ctaText := .Params.cta_text | default $audienceConfig.cta_text | default "Стать курьером" }}
 
-  <section class="kg-hero" id="top" data-audience="{{ $audienceKey }}">
+  <section class="kg-hero{{ if .Params.registration_campaign }} kg-direct-hero{{ end }}" id="top" data-audience="{{ $audienceKey }}">
     <div class="kg-hero-copy">
       <p class="kg-pill">{{ .Params.hero_badge | default $audienceConfig.hero_badge | default "Подработка курьером" }}</p>
       <h1>{{ .Params.h1 | default $audienceConfig.h1 | default .Title }}</h1>
       <p class="kg-hero-lead">{{ .Params.hero_subtitle | default $audienceConfig.hero_subtitle | default .Description }}</p>
-      {{ with $heroBadges }}
+      {{ if and $heroBadges (not .Params.registration_campaign) }}
         <ul class="kg-check-list" aria-label="Ключевые условия">
-          {{ range . }}
+          {{ range $heroBadges }}
             <li>{{ . }}</li>
           {{ end }}
         </ul>
@@ -35,7 +35,15 @@
     </div>
   </section>
 
-  {{ with .Content }}
+  {{ $editorial := .Content }}
+  {{ with .Params.content_source }}
+    {{ with $.Site.GetPage . }}
+      {{ $editorial = .Content }}
+    {{ else }}
+      {{ errorf "Missing landing content source %q" . }}
+    {{ end }}
+  {{ end }}
+  {{ with $editorial }}
     <section class="kg-section kg-editorial article-body" aria-label="Условия и выбор формата">
       {{ . }}
     </section>
@@ -123,6 +131,7 @@
   <section class="kg-section kg-cities" id="cities">
     <div class="kg-section-head">
       <h2>Выберите свой город</h2>
+      {{ if .Params.registration_campaign }}<p>Автодоставка доступна не во всех городах. Список ниже — справочник: наличие вашего города не подтверждает приём. Доступность формата уточняется в анкете Яндекс Еды.</p>{{ end }}
     </div>
     <div class="kg-city-grid">
       {{ range $cities }}

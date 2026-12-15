@@ -5,7 +5,7 @@ import vm from 'node:vm';
 
 const source = readFileSync(new URL('../assets/js/main.js', import.meta.url), 'utf8');
 
-function harness({ storage = new Map(), blocked = false, eligibility = false, calculator = false, queued = false } = {}) {
+function harness({ storage = new Map(), blocked = false, eligibility = false, calculator = false, queued = false, pathname = '/lp/rabota-kurerom/' } = {}) {
   const events = new Map();
   const calls = [];
   const scripts = [];
@@ -42,8 +42,13 @@ function harness({ storage = new Map(), blocked = false, eligibility = false, ca
     setItem(key, value) { if (blocked) throw Error('blocked'); storage.set(key, value); },
     removeItem(key) { if (blocked) throw Error('blocked'); storage.delete(key); }
   };
-  vm.runInNewContext(source, {document, window, sessionStorage, location: {origin:'https://kurergo.ru', pathname:'/lp/rabota-kurerom/'}, Intl, Date});
-  const click = () => events.get('click')({target:{closest:()=>({dataset:{cta:'hero'},hasAttribute: name => name === 'data-registration-cta'})}});
+  vm.runInNewContext(source, {document, window, sessionStorage, location: {origin:'https://kurergo.ru', pathname, search:'?utm_campaign=incoming_direct_campaign&yclid=test-click-id'}, Intl, Date});
+  const click = (placement = 'hero') => {
+    const link = {href:'https://example.invalid/selfreg/?user_invite_code=fixture-agent&utm_campaign=direct_avto_kurergo',dataset:{cta:placement},hasAttribute: name => name === 'data-registration-cta'};
+    const event = {target:{closest:()=>link},defaultPrevented:false,preventDefault(){this.defaultPrevented=true;}};
+    events.get('click')(event);
+    return {link,event};
+  };
   const goals = name => calls.filter(args => args[1] === 'reachGoal' && args[2] === name);
   return {calls, scripts, click, goals, storage, form, check, result, calc, outputs, window};
 }
@@ -121,4 +126,20 @@ test('calculator subtracts user-entered expenses and tax, and supports a negativ
   h.calc.elements.expenses.value = '50000';
   h.calc.input();
   assert.equal(numeric(h.outputs.net.textContent), -9872);
+});
+
+
+test('auto experiment emits one legacy goal per placement and never blocks or rewrites the direct link', () => {
+  const h = harness({pathname:'/avto-direct/'});
+  const placements = ['header','hero','calculator','requirements','final','sticky','footer'];
+  for (const placement of placements) {
+    const {link,event} = h.click(placement);
+    assert.equal(event.defaultPrevented, false);
+    assert.match(link.href, /utm_campaign=direct_avto_kurergo$/);
+  }
+  const clicks = h.goals('registration_cta_click');
+  assert.equal(clicks.length, placements.length);
+  assert.deepEqual(clicks.map(args => args[3].placement), placements);
+  assert.ok(clicks.every(args => args[0] === 109618174));
+  assert.ok(clicks.every(args => args[3].landing_url === 'https://kurergo.ru/avto-direct/'));
 });
