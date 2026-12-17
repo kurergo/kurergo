@@ -17,7 +17,7 @@
       <p class="kg-pill">{{ .Params.hero_badge | default $audienceConfig.hero_badge | default "Подработка курьером" }}</p>
       <h1>{{ .Params.h1 | default $audienceConfig.h1 | default .Title }}</h1>
       <p class="kg-hero-lead">{{ .Params.hero_subtitle | default $audienceConfig.hero_subtitle | default .Description }}</p>
-      {{ if and $heroBadges (not .Params.registration_campaign) }}
+      {{ if and $heroBadges (not .Params.start_focus) }}
         <ul class="kg-check-list" aria-label="Ключевые условия">
           {{ range $heroBadges }}
             <li>{{ . }}</li>
@@ -26,15 +26,17 @@
       {{ end }}
       <div class="kg-actions">
         {{ partial "registration-cta.html" (dict "page" . "placement" "hero" "text" $ctaText) }}
-        <a class="kg-btn kg-btn-secondary" href="#income-calculator" data-cta="calculator_scroll" data-audience="{{ $audienceKey }}">Рассчитать доход</a>
+        <a class="kg-btn kg-btn-secondary" href="#eligibility">Сначала посмотреть условия</a>
       </div>
       <p class="kg-note">{{ .Params.hero_microtext | default "Условия и доход зависят от города, спроса и времени на линии." }}</p>
+      <div class="kg-hero-links"><a href="#income-calculator">Рассчитать доход</a><a href="/start/" data-help-link>Уже есть анкета? Как начать доставки</a></div>
     </div>
     <div class="kg-hero-media">
       <img src="{{ $heroImage | relURL }}" alt="{{ $heroAlt }}" width="640" height="640" loading="eager" fetchpriority="high" decoding="async">
     </div>
   </section>
 
+  {{ partial "eligibility-check.html" . }}
   {{ $editorial := .Content }}
   {{ with .Params.content_source }}
     {{ with $.Site.GetPage . }}
@@ -126,7 +128,6 @@
     <a class="kg-btn kg-btn-primary" href="#eligibility">Разобраться в условиях</a>
   </section>
 
-  {{ partial "eligibility-check.html" . }}
 
   <section class="kg-section kg-cities" id="cities">
     <div class="kg-section-head">

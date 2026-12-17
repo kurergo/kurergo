@@ -4,9 +4,11 @@
     <p class="kg-kicker">{{ .Params.hero_badge | default "Работа и подработка в доставке" }}</p>
     <h1>{{ .Params.h1 | default .Title }}</h1>
     <p class="kg-hero-lead">{{ .Params.hero_subtitle | default .Description }}</p>
-    <div class="kg-actions">{{ partial "registration-cta.html" (dict "page" . "placement" "hero" "text" .Params.cta_text) }}</div>
+    <div class="kg-actions">{{ partial "registration-cta.html" (dict "page" . "placement" "hero" "text" .Params.cta_text) }}
+      <a href="#eligibility" class="kg-btn kg-btn-secondary">Сначала посмотреть условия</a>
+    </div>
     <p class="kg-note">Откроется официальная анкета Яндекс Еды. Город, возраст и условия проверяются при регистрации.</p>
-    <div class="kg-hero-links"><a href="#formats">Выбрать формат доставки</a><a href="{{ "/start/" | relURL }}" data-help-link>Уже есть анкета?</a></div>
+    <div class="kg-hero-links"><a href="#formats">Выбрать формат доставки</a><a href="{{ "/start/" | relURL }}" data-help-link>Уже есть анкета? Как начать доставки</a></div>
   </div>
   <div class="kg-hero-visual">
     {{ $heroPath := .Params.hero_image | default "/media/kurergo_top.webp" }}

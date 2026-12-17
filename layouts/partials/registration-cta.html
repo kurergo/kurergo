@@ -1,6 +1,6 @@
 {{ $page := .page }}
 {{ $target := $page.Site.Params.referral_url }}
-{{ $text := .text | default "Проверить условия и зарегистрироваться" }}
+{{ $text := .text | default "Перейти к анкете Яндекс Еды" }}
 {{ with $page.Params.registration_campaign }}
   {{ $campaign := index hugo.Data.partner_campaigns . }}
   {{ if not $campaign.url }}{{ errorf "Missing verified partner URL for campaign %q" . }}{{ end }}

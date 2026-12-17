@@ -1,30 +1,31 @@
 <section class="kg-section kg-eligibility" id="eligibility">
-  <div class="kg-section-head"><p class="kg-kicker">Перед регистрацией</p><h2>Уточните, что нужно для старта</h2><p>{{ hugo.Data.eligibility.notice }}</p></div>
+  <div class="kg-section-head"><p class="kg-kicker">Перед регистрацией</p><h2>Что понадобится до первого заказа</h2><p>{{ hugo.Data.eligibility.notice }}</p></div>
+  <details open class="kg-check" data-eligibility-check>
+    <summary>Подготовиться к оформлению без телефона</summary>
+    <form data-eligibility-form>
+      <p>Ответы останутся на этой странице. Доступность доставки и требования подтвердит сервис при оформлении.</p>
+      <div class="kg-check-fields">
+        <label>Город<input name="city" type="text" maxlength="80" placeholder="Введите ваш город" autocomplete="off" required></label>
+        <label>Формат<select name="transport"><option value="walking">Пешком</option><option value="bike"{{ if eq .Params.transport_type "bike" }} selected{{ end }}>Велосипед</option><option value="car"{{ if eq .Params.transport_type "car" }} selected{{ end }}>Автомобиль</option></select></label>
+        <label>Возрастная категория<select name="age" required><option value="">Выберите категорию</option><option value="under18">До 18 лет</option><option value="adult">18 лет и старше</option></select></label>
+        <label>Когда готовы начать?<select name="readiness" required><option value="">Выберите срок</option><option value="today">Сегодня</option><option value="tomorrow">Завтра</option><option value="week">В течение недели</option><option value="explore">Пока изучаю условия</option></select></label>
+      </div>
+      <button class="kg-btn kg-btn-dark" type="submit" disabled>Показать следующие шаги</button>
+      <p class="kg-check-result" data-eligibility-result role="status" hidden></p>
+      <div class="kg-actions" data-next-register hidden>
+        {{ partial "registration-cta.html" (dict "page" . "placement" "requirements") }}
+      </div>
+      <div class="kg-actions" data-next-explore hidden>
+        <a class="kg-btn kg-btn-secondary" href="{{ if eq .Type "lp" }}/{{ end }}#income-calculator">Рассчитать доход и расходы</a>
+        <a class="kg-text-link" href="#how">Как проходит подключение</a>
+      </div>
+      <noscript><p>Интерактивная проверка требует JavaScript. Возраст, город и формат можно сразу проверить в официальной анкете по кнопке регистрации.</p></noscript>
+    </form>
+  </details>
+  {{ with hugo.Data.eligibility.verified_at }}<p class="kg-note">Дата проверки источника: {{ . }}. Это не подтверждение допуска кандидата.</p>{{ end }}
   <div class="kg-requirements">
     <article><h3>Возраст и город</h3><p>Уточните возрастной порог и возможность подключения именно в вашем городе. Наличие города в справочнике KurerGO не подтверждает приём.</p></article>
     <article><h3>Документы</h3><p>Проверьте список для вашего гражданства и способа оформления. Для автодоставки отдельно уточните документы на транспорт.</p></article>
     <article><h3>Условия и расходы</h3><p>Изучите договор, порядок выплат и расходы на экипировку или аренду до первого выхода.</p></article>
   </div>
-  <details class="kg-check" data-eligibility-check>
-    <summary>Проверить свой сценарий без телефона</summary>
-    <form data-eligibility-form>
-      <p>Проверка необязательна. Ответы остаются на этой странице и не отправляются в анкету.</p>
-      <div class="kg-check-fields">
-        <label>Город<input name="city" type="text" maxlength="80" placeholder="Введите ваш город" autocomplete="off" required></label>
-        <label>Формат<select name="transport"><option value="walking">Пешком</option><option value="bike">Велосипед</option><option value="car">Автомобиль</option></select></label>
-        <label>Возрастная категория<select name="age" required><option value="">Выберите категорию</option><option value="under18">До 18 лет</option><option value="adult">18 лет и старше</option></select></label>
-      </div>
-      <button class="kg-btn kg-btn-dark" type="submit" disabled>Что проверить в анкете</button>
-      <p class="kg-check-result" data-eligibility-result role="status" hidden></p>
-      <noscript><p>Интерактивная проверка требует JavaScript. Возраст, город и формат можно сразу проверить в официальной анкете по кнопке регистрации.</p></noscript>
-    </form>
-  </details>
-  {{ with hugo.Data.eligibility.verified_at }}<p class="kg-note">Дата проверки источника: {{ . }}. Это не подтверждение допуска кандидата.</p>{{ end }}
-  <p class="kg-note">Подтверждённого справочника по городам пока нет.
-    {{ if .Params.registration_campaign }}
-      {{ partial "registration-cta.html" (dict "page" . "placement" "requirements" "class" "kg-text-link") }}
-    {{ else }}
-      <a href="{{ hugo.Data.eligibility.source_url }}" rel="noopener nofollow">Официальная анкета и актуальные условия</a>.
-    {{ end }}
-  </p>
 </section>

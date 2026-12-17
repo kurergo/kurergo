@@ -112,7 +112,7 @@
   </head>
   {{ $region := .Params.city | default "unspecified" }}
   {{ if and (eq .Section "goroda") .File }}{{ $region = .File.ContentBaseName }}{{ end }}
-  <body data-metrika-id="{{ .Site.Params.yandex_metrika_id }}" data-registration-click-goal="{{ .Site.Params.registration_click_goal }}" data-page-region="{{ $region }}" data-page-transport="{{ .Params.transport_type | default .Params.audience_key | default "unspecified" }}" data-landing-variant="{{ .Params.landing_variant | default "conversion-v1" }}">
+  <body data-partner-campaigns="{{ hugo.Data.partner_campaigns | jsonify }}" data-fixed-campaign="{{ .Params.registration_campaign | default "" }}" data-metrika-id="{{ .Site.Params.yandex_metrika_id }}" data-registration-click-goal="{{ .Site.Params.registration_click_goal }}" data-page-region="{{ $region }}" data-page-transport="{{ .Params.transport_type | default .Params.audience_key | default "unspecified" }}" data-landing-variant="{{ .Params.landing_variant | default "conversion-v1" }}">
     <a class="kg-skip-link" href="#main-content">Перейти к содержимому</a>
     <header class="site-header" data-header>
       <a class="brand" href="{{ "/" | relURL }}" aria-label="На главную">

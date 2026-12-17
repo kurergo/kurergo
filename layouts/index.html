@@ -1,9 +1,9 @@
 {{ define "main" }}
   {{ partial "conversion-hero.html" . }}
   <div class="kg-trust-strip"><span>Регистрация на официальном сайте</span><span>Без анкеты на KurerGO</span><span>Помощь до и после подключения</span></div>
+  {{ partial "eligibility-check.html" . }}
   {{ partial "format-picker.html" . }}
   {{ partial "start-steps.html" . }}
-  {{ partial "eligibility-check.html" . }}
   <section class="kg-section kg-cities" id="cities">
     <div class="kg-section-head"><p class="kg-kicker">Ближе к вам</p><h2>Начните со своего города</h2><p>Городские инструкции помогут подготовиться. Наличие подключения уточняйте в официальной анкете.</p></div>
     <div class="kg-city-grid">{{ range .Params.cities | default hugo.Data.cities }}<a href="{{ printf "/goroda/%s/" .slug | relURL }}" data-cta="city" data-city="{{ .name }}">{{ .name }}</a>{{ end }}</div>

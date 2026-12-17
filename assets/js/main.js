@@ -2,16 +2,33 @@
   "use strict";
   const body = document.body;
   const counterId = Number(body.dataset.metrikaId);
-  // Only the unique-click marker is stored for the current tab session.
+  // Keep only a click flag and a verified campaign name in this tab.
   const session = {
     get(key) { try { return sessionStorage.getItem(key); } catch { return null; } },
     set(key, value) { try { sessionStorage.setItem(key, value); return true; } catch { return false; } }
   };
+  // Only use complete partner URLs from the build. Never forward arbitrary query values.
+  const campaigns = JSON.parse(body.dataset.partnerCampaigns || "{}");
+  const query = new URLSearchParams(location.search);
+  const group = query.get("kg_group") || (query.get("utm_content") || "").split("_")[1];
+  const matched = Object.keys(campaigns).find(key => campaigns[key].group === group);
+  const internal = document.referrer?.startsWith(location.origin + "/");
+  const inbound = ["utm_source","utm_campaign","yclid","kg_group","utm_content"].some(key => query.has(key));
+  const campaign = body.dataset.fixedCampaign || matched ||
+    (internal && !inbound ? session.get("kg:campaign") : "");
+  const approved = Object.hasOwn(campaigns, campaign) ? campaign : "";
+  session.set("kg:campaign", approved);
+  if (approved) {
+    document.querySelectorAll("a[data-registration-cta]").forEach(link => {
+      link.href = campaigns[approved].url;
+    });
+  }
   let uniqueClicked = session.get("kg:registration-click") === "1";
   let analyticsLoaded = false;
   const pageContext = () => ({
     landing_url: location.origin + location.pathname,
     region: body.dataset.pageRegion || "unspecified",
+    partner_campaign: approved || "default",
     variant: body.dataset.landingVariant || "conversion-v1",
     transport: (document.querySelector("[data-eligibility-check]")?.open && document.querySelector('[data-eligibility-form] [name="transport"]')?.value) || body.dataset.pageTransport || "unspecified"
   });
@@ -60,28 +77,38 @@
     const age = eligibility.elements.age.value;
     const transport = eligibility.elements.transport.value;
     const result = eligibility.querySelector("[data-eligibility-result]");
-    const ageNote = age === "under18" ? "Для несовершеннолетних могут действовать дополнительные ограничения и требования к согласию представителя. Не считайте возможность подключения подтверждённой. " : "Категория «18 лет и старше» сама по себе не подтверждает допуск. ";
-    const transportNote = transport === "car" ? "Отдельно проверьте требования к водителю, автомобилю и документам. " : transport === "bike" ? "Уточните требования к велосипеду и экипировке до оплаты аренды. " : "Уточните доступность пешей доставки, расстояния и допустимую нагрузку. ";
-    result.textContent = ageNote + transportNote + "У нас нет подтверждённых актуальных данных для вашего города. Проверьте возраст, город и формат в официальной анкете по кнопке регистрации. Ответы не отправлены и не сохранены.";
+    const exploring = eligibility.elements.readiness.value === "explore";
+    const ageNote = age === "under18" ? "Сначала уточните минимальный возраст и требования к согласию представителя для вашего города и формата. " : "Уточните возрастные требования и список документов для своего способа оформления. ";
+    const transportNote = transport === "car" ? "Проверьте требования к водителю и автомобилю, посчитайте расходы на пробег. " : transport === "bike" ? "Уточните требования к велосипеду и экипировке до оплаты аренды. " : "Оцените расстояния и нагрузку при пешей доставке. ";
+    const next = exploring ? "Сравните расходы и порядок оформления. Анкету можно открыть позже." : "В официальной анкете выберите город и формат. Затем завершите подключение по инструкции сервиса и выберите доступное время для первых доставок.";
+    result.textContent = "Для города «" + eligibility.elements.city.value.trim() + "» у нас нет подтверждённых актуальных данных о наборе. Доступность уточняется в официальной анкете. " + ageNote + transportNote + next;
     result.hidden = false;
+    eligibility.querySelector("[data-next-register]").hidden = exploring;
+    eligibility.querySelector("[data-next-explore]").hidden = !exploring;
     goal("eligibility_check_completed", { result: "official_check_required", transport });
   });
 
+  eligibility?.addEventListener("input", () => {
+    for (const part of ["eligibility-result", "next-register", "next-explore"]) {
+      eligibility.querySelector("[data-" + part + "]").hidden = true;
+    }
+  });
   const calc = document.querySelector("[data-income-calculator]");
   if (calc) {
     const format = new Intl.NumberFormat("ru-RU");
     const update = () => {
       const hours = Number(calc.elements.hours.value);
       const days = Number(calc.elements.days.value);
-      const rate = Number(calc.querySelector('[name="transport"]:checked')?.value || 380);
-      const total = Math.round(hours * days * rate * 4.4 / 100) * 100;
+      const rate = Number(calc.elements.rate.value);
+      const valid = rate > 0 && calc.checkValidity();
+      const total = Math.round(hours * days * rate * 4.4);
       const expenses = Math.max(0, Number(calc.elements.expenses?.value) || 0);
       const tax = Math.min(100, Math.max(0, Number(calc.elements.tax?.value) || 0));
       calc.querySelector('[data-calc-output="hours"]').textContent = hours;
       calc.querySelector('[data-calc-output="days"]').textContent = days;
-      calc.querySelector("[data-calc-result]").textContent = format.format(total);
+      calc.querySelector("[data-calc-result]").textContent = valid ? format.format(total) : "—";
       const net = calc.querySelector("[data-calc-net]");
-      if (net) net.textContent = format.format(Math.round(total * (1 - tax / 100) - expenses));
+      if (net) net.textContent = valid ? format.format(Math.round(total * (1 - tax / 100) - expenses)) : "—";
     };
     calc.addEventListener("input", update);
     calc.addEventListener("change", () => goal("calculator_change"));

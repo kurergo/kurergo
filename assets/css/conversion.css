@@ -756,3 +756,14 @@ button:disabled { cursor: default; opacity: .6; }
     gap: 14px;
   }
 }
+
+#eligibility, #income-calculator, #how { scroll-margin-top: 88px; }
+.kg-check [hidden] { display: none; }
+.kg-check .kg-actions { margin-top: 16px; }
+.kg-check .kg-check-fields { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.kg-check-fields select, .kg-check-fields input { min-width: 0; }
+.kg-check-result { line-height: 1.55; }
+@media (max-width: 640px) {
+  .kg-check .kg-check-fields { grid-template-columns: minmax(0,1fr); }
+  .kg-hero .kg-actions .kg-btn { width: 100%; white-space: normal; text-align: center; }
+}
