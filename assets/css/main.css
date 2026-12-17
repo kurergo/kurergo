@@ -1128,10 +1128,6 @@ input[type="range"]::-moz-range-thumb {
     width: 100%;
   }
 
-  .kg-actions .kg-btn-secondary {
-    display: none;
-  }
-
   .kg-audience-grid,
   .kg-format-grid,
   .kg-post-grid,
